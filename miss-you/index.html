@@ -168,17 +168,28 @@
     return 'clamp(.75rem, 2vw, 1rem)';
   }
 
-  function tick() {
-    seconds++;
-    const multiplier = BigInt(5 + Math.floor(Math.random() * 5)); // ×۵ تا ×۹
-    value = value * multiplier + BigInt(Math.floor(Math.random() * 1000));
+  // مثل کرونومتر میلی‌ثانیه‌ای، هر فریم بالا میره — و هر ثانیه سریع‌تر
+  const start = performance.now();
+  let str = '1';
 
-    const str = value.toString();
+  function currentValue(ms) {
+    const s = ms / 1000;
+    return BigInt(Math.floor(ms * 137 * (1 + s * s / 4)));
+  }
+
+  function frame(now) {
+    str = currentValue(now - start).toString();
     counterEl.textContent = format(str);
     counterEl.style.fontSize = sizeFor(str.length);
+    wordsEl.textContent = wordsFor(str);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function tick() {
+    seconds++;
     counterEl.classList.remove('pop'); void counterEl.offsetWidth; counterEl.classList.add('pop');
 
-    wordsEl.textContent = wordsFor(str);
     digitsEl.textContent = faDigits(str.length.toLocaleString('en-US'));
     secsEl.textContent = faDigits(seconds.toLocaleString('en-US'));
     sciEl.textContent = str[0] + '.' + (str[1] || '0') + ' × 10' + sup(str.length - 1);
