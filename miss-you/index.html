@@ -110,8 +110,9 @@
 
   document.querySelectorAll('.her-name').forEach(el => el.textContent = HER_NAME);
 
-  // هر ثانیه حدوداً ۵ تا ۹ برابر میشه — رشد نمایی، هیچ‌وقت متوقف نمیشه
-  let value = 1n;
+  // ✏️ از کِی شمارش شروع شده:
+  const START_DATE = "2026-12-13T00:00:00+03:30";
+  const START_MS = new Date(START_DATE).getTime();
   let seconds = 0;
 
   const counterEl = document.getElementById('counter');
@@ -170,14 +171,19 @@
     return 'clamp(.75rem, 2vw, 1rem)';
   }
 
-  // مثل کرونومتر میلی‌ثانیه‌ای، هر فریم بالا میره — و هر ثانیه سریع‌تر
-  const start = performance.now();
   let str = '1';
 
-  function currentValue(ms) {
-    const s = ms / 1000;
-    return BigInt(Math.floor(ms * 137 * (1 + s * s / 4)));
+  function elapsedMs() {
+    return Math.max(0, Date.now() - START_MS);
   }
+
+  function currentValue(ms) {
+    const m = BigInt(Math.floor(ms));
+    return 137n * m + 137n * m * m * m / 4000000n;
+  }
+
+  function frame() {
+    str = currentValue(elapsedMs()).toString();
 
   function frame(now) {
     str = currentValue(now - start).toString();
