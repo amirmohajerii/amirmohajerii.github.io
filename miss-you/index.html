@@ -109,8 +109,7 @@
   const HER_NAME = "سلما";
 
   document.querySelectorAll('.her-name').forEach(el => el.textContent = HER_NAME);
-
-  // ✏️ از کِی شمارش شروع شده:
+// ✏️ از کِی شمارش شروع شده:
   const START_DATE = "2026-12-13T00:00:00+03:30";
   const START_MS = new Date(START_DATE).getTime();
   let seconds = 0;
@@ -184,9 +183,6 @@
 
   function frame() {
     str = currentValue(elapsedMs()).toString();
-
-  function frame(now) {
-    str = currentValue(now - start).toString();
     counterEl.textContent = format(str);
     counterEl.style.fontSize = sizeFor(str.length);
     wordsEl.textContent = wordsFor(str);
@@ -195,7 +191,7 @@
   requestAnimationFrame(frame);
 
   function tick() {
-    seconds++;
+    seconds = Math.floor(elapsedMs() / 1000);
     counterEl.classList.remove('pop'); void counterEl.offsetWidth; counterEl.classList.add('pop');
 
     digitsEl.textContent = faDigits(str.length.toLocaleString('en-US'));
