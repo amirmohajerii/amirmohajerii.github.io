@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>چقدر دلم برات تنگ شده 💗</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #ff9ec7 0%, #e0457b 45%, #7a1240 100%);
+    color: #fff;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+  .heart-bg {
+    position: fixed; bottom: -60px;
+    pointer-events: none;
+    animation: floatUp linear forwards;
+    opacity: .8;
+    z-index: 0;
+  }
+  @keyframes floatUp {
+    to { transform: translateY(-120vh) rotate(var(--r)); opacity: 0; }
+  }
+  .card {
+    position: relative; z-index: 1;
+    max-width: 900px; width: 100%;
+    background: rgba(255,255,255,.12);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 28px;
+    padding: 40px 28px;
+    box-shadow: 0 20px 60px rgba(80,0,30,.4);
+  }
+  h1 {
+    font-family: 'Lalezar', 'Vazirmatn', sans-serif;
+    font-weight: 400;
+    font-size: clamp(2rem, 7vw, 3.6rem);
+    text-shadow: 0 3px 12px rgba(120,0,40,.5);
+    margin-bottom: 8px;
+  }
+  .sub { font-size: 1.1rem; opacity: .9; margin-bottom: 28px; }
+  .big-heart {
+    font-size: 72px;
+    display: inline-block;
+    animation: beat 1s infinite;
+    filter: drop-shadow(0 0 18px rgba(255,255,255,.6));
+  }
+  @keyframes beat {
+    0%,100% { transform: scale(1); }
+    15% { transform: scale(1.25); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.15); }
+  }
+  .label { font-size: 1rem; opacity: .9; margin-top: 18px; font-weight: 600; }
+  #counter {
+    font-weight: 800;
+    direction: ltr;
+    word-break: break-all;
+    line-height: 1.25;
+    margin: 14px auto 6px;
+    max-height: 45vh;
+    overflow-y: auto;
+    text-shadow: 0 0 20px rgba(255,255,255,.55);
+    transition: font-size .4s ease;
+  }
+  #counter.pop { animation: pop .35s ease; }
+  @keyframes pop { 50% { transform: scale(1.06); color: #fff4b8; } }
+  #words { font-family: 'Lalezar', 'Vazirmatn', sans-serif; font-size: clamp(1.3rem, 4vw, 2rem); margin-top: 10px; min-height: 2.5em; }
+  .stats { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .stat { background: rgba(255,255,255,.15); border-radius: 14px; padding: 10px 16px; font-size: .95rem; }
+  .stat b { display: block; font-size: 1.25rem; }
+  #sci { direction: ltr; unicode-bidi: isolate; }
+  .msg { margin-top: 26px; font-size: 1.1rem; opacity: .95; min-height: 1.6em; transition: opacity .6s; }
+  footer { position: relative; z-index: 1; margin-top: 22px; font-size: .95rem; opacity: .85; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>چقدر دلم برات تنگ شده، <span class="her-name"></span></h1>
+  <p class="sub">یه اندازه‌گیری زنده، که هر ثانیه بیشتر میشه 💌</p>
+
+  <div class="big-heart">💗</div>
+
+  <div class="label">این‌قدر دلم برات تنگ شده:</div>
+  <div id="counter">۱</div>
+  <div id="words"></div>
+
+  <div class="stats">
+    <div class="stat"><b id="digits">۱</b>رقم</div>
+    <div class="stat"><b id="secs">۰</b>ثانیه دلتنگی</div>
+    <div class="stat"><b id="sci">10⁰</b>به زبون علمی</div>
+  </div>
+
+  <p class="msg" id="msg">...و هنوز داره بیشتر میشه.</p>
+</div>
+
+<footer>با تمام عشقم، فقط برای تو <span class="her-name"></span> ❤️</footer>
+
+<script>
+  // ✏️ اسمش رو اینجا بنویس:
+  const HER_NAME = "اسمش";
+
+  document.querySelectorAll('.her-name').forEach(el => el.textContent = HER_NAME);
+
+  // هر ثانیه حدوداً ۵ تا ۹ برابر میشه — رشد نمایی، هیچ‌وقت متوقف نمیشه
+  let value = 1n;
+  let seconds = 0;
+
+  const counterEl = document.getElementById('counter');
+  const wordsEl   = document.getElementById('words');
+  const digitsEl  = document.getElementById('digits');
+  const secsEl    = document.getElementById('secs');
+  const sciEl     = document.getElementById('sci');
+  const msgEl     = document.getElementById('msg');
+
+  const names = ['', 'هزار', 'میلیون', 'میلیارد', 'تریلیون', 'کوادریلیون', 'کوینتیلیون',
+    'سکستیلیون', 'سپتیلیون', 'اکتیلیون', 'نونیلیون', 'دسیلیون', 'آندسیلیون', 'دودسیلیون',
+    'تریدسیلیون', 'کواتوردسیلیون', 'کویندسیلیون', 'سکسدسیلیون', 'سپتندسیلیون',
+    'اکتودسیلیون', 'نومدسیلیون', 'ویجینتیلیون'];
+
+  const messages = [
+    "...و هنوز داره بیشتر میشه.",
+    "هر ثانیه بدون تو یه عمر می‌گذره.",
+    "دیگه عددها هم بهم نمی‌رسن.",
+    "ریاضی‌دان‌ها گیج شدن. من نه — فقط دلم برات تنگه.",
+    "این از تعداد همه‌ی ستاره‌های دنیا بیشتره.",
+    "بی‌نهایت زنگ زد، گفت حسودیش میشه.",
+    "قلبم وقتی پای تو وسطه، عدد کوچیک بلد نیست.",
+    "زود برگرد، ماشین‌حسابم داره داغ می‌کنه 🥺",
+    "هنوز دارم می‌شمرم. همیشه. همیشه تو.",
+  ];
+
+  const faDigits = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const sup = d => String(d).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
+
+  function format(str) {
+    return faDigits(str.replace(/\B(?=(\d{3})+(?!\d))/g, '٬'));
+  }
+
+  function wordsFor(str) {
+    const len = str.length;
+    if (len <= 3) return '';
+    if (len > 100) return 'بیشتر از یه گوگول 🤯 (۱۰ به توان ۱۰۰ — و هنوز داره بالا میره)';
+    const group = Math.floor((len - 1) / 3);
+    if (group < names.length) {
+      const lead = str.slice(0, len - group * 3);
+      return `حدود ${faDigits(lead)} ${names[group]} 💕`;
+    }
+    return 'خیلی بیشتر از ویجینتیلیون 💞';
+  }
+
+  function sizeFor(len) {
+    if (len < 10) return 'clamp(3rem, 12vw, 6rem)';
+    if (len < 25) return 'clamp(2rem, 7vw, 4rem)';
+    if (len < 60) return 'clamp(1.4rem, 4.5vw, 2.6rem)';
+    if (len < 200) return 'clamp(1rem, 3vw, 1.6rem)';
+    return 'clamp(.75rem, 2vw, 1rem)';
+  }
+
+  function tick() {
+    seconds++;
+    const multiplier = BigInt(5 + Math.floor(Math.random() * 5)); // ×۵ تا ×۹
+    value = value * multiplier + BigInt(Math.floor(Math.random() * 1000));
+
+    const str = value.toString();
+    counterEl.textContent = format(str);
+    counterEl.style.fontSize = sizeFor(str.length);
+    counterEl.classList.remove('pop'); void counterEl.offsetWidth; counterEl.classList.add('pop');
+
+    wordsEl.textContent = wordsFor(str);
+    digitsEl.textContent = faDigits(str.length.toLocaleString('en-US'));
+    secsEl.textContent = faDigits(seconds.toLocaleString('en-US'));
+    sciEl.textContent = str[0] + '.' + (str[1] || '0') + ' × 10' + sup(str.length - 1);
+
+    if (seconds % 6 === 0) {
+      msgEl.style.opacity = 0;
+      setTimeout(() => {
+        msgEl.textContent = messages[(seconds / 6) % messages.length];
+        msgEl.style.opacity = .95;
+      }, 600);
+    }
+
+    for (let i = 0; i < 3; i++) spawnHeart();
+  }
+
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart-bg';
+    h.textContent = ['💗','💖','💕','❤️','💘','💞'][Math.floor(Math.random() * 6)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (16 + Math.random() * 30) + 'px';
+    h.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg');
+    h.style.animationDuration = (5 + Math.random() * 5) + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 10000);
+  }
+
+  counterEl.style.fontSize = sizeFor(1);
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
